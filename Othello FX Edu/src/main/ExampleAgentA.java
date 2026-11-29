@@ -22,7 +22,7 @@ import com.eudycontreras.othello.threading.TimeSpan;
 public class ExampleAgentA extends Agent{
 	
 	public ExampleAgentA() {
-		super(PlayerTurn.PLAYER_ONE);
+		super(PlayerTurn.PLAYER_TWO);
 		// TODO Auto-generated constructor stub
 	}
 	
