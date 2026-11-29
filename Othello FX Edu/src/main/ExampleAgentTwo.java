@@ -26,11 +26,11 @@ import java.util.List;
  */
 public class ExampleAgentTwo extends Agent{
 	public ExampleAgentTwo() {
-		this(PlayerTurn.PLAYER_TWO);
+		this(PlayerTurn.PLAYER_ONE);
 	}
 	
 	public ExampleAgentTwo(String name) {
-		super(name, PlayerTurn.PLAYER_TWO);
+		super(name, PlayerTurn.PLAYER_ONE);
 	}
 	
 	public ExampleAgentTwo(PlayerTurn playerTurn) {
@@ -43,10 +43,13 @@ public class ExampleAgentTwo extends Agent{
 	 */
 
 	private static final int search_depth = 4;
+	private static final int time_limit = 4500;
+	private long startTime;
 
 
 	@Override
 	public AgentMove getMove(GameBoardState gameState) {
+		startTime = System.currentTimeMillis();
 		setSearchDepth(search_depth);
 
 		List<ObjectiveWrapper> moves = AgentController.getAvailableMoves(gameState, playerTurn);
@@ -82,8 +85,10 @@ public class ExampleAgentTwo extends Agent{
 		PlayerTurn opponent = GameTreeUtility.getCounterPlayer(turn);
 		List<ObjectiveWrapper> moves = AgentController.getAvailableMoves(state, turn);
 
-		if(depth == 0 || moves.isEmpty()){
-			return evalute(state);
+		//Cut of
+		boolean endOfTime = System.currentTimeMillis() - startTime > time_limit;
+		if(depth == 0 || moves.isEmpty() || endOfTime){
+			return evaluate(state);
 		}
 
 		if(turn == playerTurn){
@@ -95,7 +100,7 @@ public class ExampleAgentTwo extends Agent{
 					prunedCounter++;
 					break;
 				}
-				beta = Math.max(alpha, value);
+				alpha = Math.max(alpha, value);
 			}
 			return value;
 		} else {
@@ -113,7 +118,8 @@ public class ExampleAgentTwo extends Agent{
 		}
 	}
 
-	private double evalute(GameBoardState state){
+	private double evaluate(GameBoardState state){
+		//Type of heuristic evaluation can be chosen by passing HeuristicType.[] to getGameEvaluation
 		return AgentController.getGameEvaluation(state, playerTurn);
 	}
 
